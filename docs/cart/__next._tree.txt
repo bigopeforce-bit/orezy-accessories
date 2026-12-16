@@ -1,5 +1,5 @@
-:HL["/orezy-accessories/_next/static/chunks/3fgbuwcvpntrl.css","style"]
+:HL["/orezy-accessories/_next/static/chunks/34l5y1whr9utd.css","style"]
 :HL["/orezy-accessories/brand/orezy-logo.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"cart","h":64,"c":"$Q2"}]]
-0:{"b":"fB3N0b4sBC8a8B-SUvlCh","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"vYvbu37lzplc_L1ijJbqj","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
