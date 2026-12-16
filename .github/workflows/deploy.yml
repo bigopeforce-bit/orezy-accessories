@@ -1,0 +1,55 @@
+name: Build and deploy storefront
+
+# GitHub builds the static export and publishes it to the docs/ folder,
+# which is the source for this repository's GitHub Pages site.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static export
+        run: npm run build
+
+      - name: Publish to docs/
+        run: |
+          rm -rf docs
+          mkdir -p docs
+          cp -a out/. docs/
+          touch docs/.nojekyll
+
+      - name: Commit published site
+        run: |
+          git config user.name "Buddy"
+          git config user.email "buddy@local"
+          git add -A docs
+          if git diff --cached --quiet; then
+            echo "Published site is already up to date."
+          else
+            git commit -m "Deploy static storefront to GitHub Pages [skip ci]"
+            git push
+          fi
