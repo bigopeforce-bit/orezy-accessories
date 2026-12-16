@@ -2,33 +2,37 @@
 
 import { useState } from "react";
 import { Icon } from "./icons";
+import { waLink } from "@/lib/utils";
 
-export function ContactForm() {
+export function ContactForm({ whatsapp }: { whatsapp: string }) {
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
-  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [sent, setSent] = useState(false);
   const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    setState("loading");
-    try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      if (!res.ok) throw new Error();
-      setState("done");
-      setForm({ name: "", email: "", phone: "", subject: "", message: "" });
-    } catch {
-      setState("error");
-    }
+    const text = [
+      "*OREZY ACCESSORIES — ENQUIRY*",
+      `Name: ${form.name}`,
+      `Email: ${form.email}`,
+      form.phone ? `Phone: ${form.phone}` : "",
+      form.subject ? `Subject: ${form.subject}` : "",
+      "",
+      form.message,
+    ].filter(Boolean).join("\n");
+    window.open(waLink(whatsapp, text), "_blank", "noopener,noreferrer");
+    setSent(true);
+    setForm({ name: "", email: "", phone: "", subject: "", message: "" });
   }
 
-  if (state === "done") {
+  if (sent) {
     return (
       <div className="border border-[rgba(212,175,55,.4)] p-10 text-center">
         <Icon name="check" size={32} className="mx-auto text-[#d4af37]" />
-        <h3 className="font-serif text-3xl mt-4">Message received.</h3>
-        <p className="text-sm text-[#9f978b] mt-3">Thank you for reaching out. We&apos;ll be in touch shortly.</p>
-        <button onClick={() => setState("idle")} className="outline-button small mt-6">Send another message</button>
+        <h3 className="font-serif text-3xl mt-4">Your message is ready.</h3>
+        <p className="text-sm text-[#9f978b] mt-3">Press send in the WhatsApp conversation that opened to reach the boutique.</p>
+        <button onClick={() => setSent(false)} className="outline-button small mt-6">Write another message</button>
       </div>
     );
   }
@@ -42,8 +46,8 @@ export function ContactForm() {
         <div className="field"><label htmlFor="c-subject">Subject</label><input id="c-subject" value={form.subject} onChange={update("subject")} placeholder="What is this about?" /></div>
       </div>
       <div className="field"><label htmlFor="c-message">Your message *</label><textarea id="c-message" required value={form.message} onChange={update("message")} placeholder="Tell us how we can help…" /></div>
-      {state === "error" && <p className="text-xs text-red-400">Something went wrong. Please try again or contact us on WhatsApp.</p>}
-      <button className="gold-button" disabled={state === "loading"}><Icon name="message" size={16} /> {state === "loading" ? "Sending…" : "Send Message"}</button>
+      <p className="text-xs text-[#8d8579]">This opens WhatsApp with your message ready to send — the boutique receives it when you press send.</p>
+      <button className="gold-button"><Icon name="whatsapp" size={16} /> Open message in WhatsApp</button>
     </form>
   );
 }

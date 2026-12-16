@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://bigopeforce-bit.github.io/orezy-accessories/sitemap.xml

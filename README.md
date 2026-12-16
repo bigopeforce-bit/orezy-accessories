@@ -1,107 +1,64 @@
 # OREZY ACCESSORIES
 
-A complete, production-ready luxury accessories e-commerce website built with Next.js, TypeScript, Tailwind CSS and an embedded SQLite database.
+Luxury accessories boutique — **Style • Trend • Elegance**.
 
-## What works
+**Live site:** https://bigopeforce-bit.github.io/orezy-accessories/
+**Source:** https://github.com/bigopeforce-bit/orezy-accessories
 
-- Luxury responsive storefront: animated homepage, collections, product pages, search, filters, sorting, sale labels, wishlist and persistent cart (localStorage).
-- WhatsApp ordering: checkout builds a full order message (customer, items, quantities, prices, subtotal, delivery/collection, address, instructions) and opens the WhatsApp conversation. The bag is kept until the customer confirms the message was sent.
-- Order records & tracking: every prepared order is stored with a reference and can be tracked publicly; statuses are managed in the admin dashboard.
-- Admin dashboard: secure signed-cookie authentication, product CRUD with image uploads, category CRUD and reordering, order management, testimonials, messages, site settings, SEO, banners, social links, business hours and password change.
-- Content pages: About, Contact (with contact form and optional Google Maps embed), Privacy, Terms, Returns and Delivery.
-- SEO: metadata, product metadata, sitemap, robots.txt, semantic structure.
-- Persistent database: `data/orezy.db` (SQLite via Node's built-in `node:sqlite`). No external database service needed.
+## Current deployment (GitHub Pages)
 
-## Quick start
+The site is a **fully static Next.js export** served directly by GitHub Pages from the `docs/` folder on `main`. There is no tunnel, sandbox process or server that can stop: GitHub hosts the files themselves.
+
+- `npm run build` writes the prerendered site into `out/`.
+- The contents of `out/` are copied into `docs/` and committed; `docs/.nojekyll` keeps GitHub from filtering the `_next` assets.
+- `basePath` is `/orezy-accessories`, so every asset and link works under the project Pages URL.
+
+### What works on GitHub Pages
+
+- Homepage, shop, category pages, product detail pages, about, contact, policies and SEO files (`sitemap.xml`, `robots.txt`).
+- Search, filters and sorting run in the browser, so query strings such as `?category=watches` and `?q=gold` work on a static host.
+- Cart and wishlist persist in `localStorage`.
+- Checkout composes a complete order message (customer, items, quantities, prices, subtotal, delivery/collection, address, instructions) and opens WhatsApp. Each order is saved in the browser with a reference, so **View order** and **Track an order** work on this device.
+- Contact and newsletter forms open WhatsApp with the message ready to send.
+
+### What needs a server (not available on GitHub Pages)
+
+GitHub Pages cannot run Node, a database or authenticated endpoints. The database-backed admin dashboard, server-side order tracking across devices, image uploads and stored contact messages require a Node host. Those routes are preserved under `self-hosted/` for reference; they are intentionally excluded from the static build. Seed prices and content are editable demo data baked into the export at build time.
+
+## Local development
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
+npm run build    # static export in out/
+npx tsc --noEmit
 ```
 
-Open http://localhost:3000
+## Self-hosting the dynamic version (optional)
 
-### Administrator
-
-Default credentials (set real values before deploying):
-
-```
-Email:    admin@orezyaccessories.com
-Password: OrezyAdmin2026!
-```
-
-Override with environment variables:
-
-```bash
-ADMIN_EMAIL=you@yourdomain.com
-ADMIN_PASSWORD=your-strong-password
-SESSION_SECRET=a-long-random-string
-SITE_URL=https://yourdomain.com
-```
-
-Sign in at `/admin/login`. Change the password in **Admin → Site Settings → Change Password**.
-
-## Managing the boutique
-
-- **Products:** Admin → Products → Add Product. Upload images or paste image URLs. Set price, compare-at price, category, stock, colours, sizes and labels. Edit or delete from the product table.
-- **Categories:** Admin → Categories. Add, edit, hide/activate and reorder using the arrows. Deleting a category leaves its products uncategorised (nothing is deleted).
-- **Orders:** Admin → Orders. New WhatsApp orders appear automatically. Open an order to see the customer and items; change status from the dropdown. Statuses: pending, confirmed, processing, shipped, delivered, completed, cancelled. Only `completed`/`delivered` count toward recorded revenue.
-- **Testimonials:** Admin → Testimonials. Add, edit, hide or delete quotes shown on the homepage.
-- **Settings:** Admin → Site Settings. Edit the brand, SEO, WhatsApp/phone, hours, store address, map embed, social links, banners, promotion and social gallery.
-- **Messages:** Admin → Messages. Contact-form enquiries and newsletter subscribers are captured here (subscribers in the database `newsletter` table).
-
-## Important configuration notes
-
-- Seed products, prices, categories and testimonials are **editable demo content** — replace them with real boutique data in the admin dashboard. No real business address, social URL, delivery fee or payment method is assumed; all are configurable.
-- Delivery fees and payment details are intentionally confirmed by the boutique in WhatsApp, not invented by the website.
-- Uploaded images are stored in `public/uploads` and served directly. For production, back up this folder along with `data/`.
-- To reset demo data, stop the server, delete `data/orezy.db*` and restart.
-
-## Production
+To run the database-backed version with admin auth, copy `self-hosted/api` back to `src/app/api` and `self-hosted/admin` back to `src/app/admin`, remove `output`, `basePath` and `trailingSlash` from `next.config.ts`, restore the server-side page code from git history, then:
 
 ```bash
 npm run build
 npm start
 ```
 
-Run behind a reverse proxy with HTTPS. Set `SESSION_SECRET` to a long random value and configure `ADMIN_EMAIL`/`ADMIN_PASSWORD`. Persist/back up `data/` and `public/uploads/`.
+Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET` and `SITE_URL`. Persist `data/` (SQLite) and `public/uploads/` (images). Default demo admin: `admin@orezyaccessories.com` / `OrezyAdmin2026!` — change it immediately.
 
-## Deploying
+## Brand configuration
 
-The included `Dockerfile` builds the app on Node 24 and starts it on `PORT` (default 3000). Health check: `GET /api/health`.
-
-Set these environment variables on the host:
-
-```
-ADMIN_EMAIL=you@yourdomain.com
-ADMIN_PASSWORD=your-strong-password
-SESSION_SECRET=a-long-random-string
-SITE_URL=https://yourdomain.com
-PORT=3000
-```
-
-Mount a persistent volume at `/app/data` (the SQLite database) and `/app/public/uploads` (images), otherwise seed data, orders and uploads are lost when the container restarts.
-
-- **Railway / Fly.io / any container host:** point at the repository, use the Dockerfile, add a volume for the two paths above, set the env vars.
-- **Render:** create a Web Service from the repository with the Dockerfile; attach a disk for `/app/data` and `/app/public/uploads` if data must survive restarts (disks require a paid plan).
-- **VPS:** `docker build -t orezy . && docker run -d -p 3000:3000 -e SESSION_SECRET=... -e ADMIN_EMAIL=... -e ADMIN_PASSWORD=... -e SITE_URL=... -v orezy-data:/app/data -v orezy-uploads:/app/public/uploads orezy`, then reverse-proxy with HTTPS.
-
-Without a persistent volume the app still works: the database is recreated and seeded on first run, but orders, settings and uploads made at runtime will be lost on restart.
+The WhatsApp number is `+2348163607805` (`https://wa.me/2348163607805`). Delivery fees, payment methods, business address and social URLs are deliberately left unconfigured rather than invented; set them in `src/lib/seed.ts` (static build) or in the admin settings (self-hosted build) when the real details are known.
 
 ## Project structure
 
 ```
-src/app/                 App Router pages and API route handlers
-src/components/          UI components (storefront, admin, forms)
-src/lib/db.ts            SQLite persistence layer
-src/lib/seed.ts          Demo content and default settings
-src/lib/auth.ts          Signed-cookie admin sessions
-sql/schema.sql           Database schema
+src/app/                 Static storefront pages
+src/components/          UI components (storefront and forms)
+src/lib/db.ts            Seed-backed read layer used at build time
+src/lib/seed.ts          Demo catalog, banners and default settings
+src/lib/local-orders.ts  Browser-side order storage for the static site
+src/lib/paths.ts         GitHub Pages base-path helper
+self-hosted/             Admin + API routes for an optional Node host
+docs/                    Published static site (GitHub Pages source)
 public/brand/            OREZY OA monogram logo
-public/uploads/          Admin-uploaded product images
-data/                    SQLite database (created on first run)
 ```
-
-## Support
-
-For feature management, use the admin dashboard. For code changes, edit the source and rebuild with `npm run build`.

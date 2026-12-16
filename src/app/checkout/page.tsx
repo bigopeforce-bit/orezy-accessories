@@ -1,7 +1,6 @@
 import { CheckoutForm } from "@/components/checkout-form";
 import { getSettings } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
 export const metadata = { title: "Checkout", description: "Complete your OREZY ACCESSORIES order on WhatsApp." };
 
 export default function CheckoutPage() {

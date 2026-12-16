@@ -2,7 +2,6 @@ import { Icon } from "@/components/icons";
 import { ContactForm } from "@/components/contact-form";
 import { getSettings } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
 export const metadata = { title: "Contact Us", description: "Contact OREZY ACCESSORIES on WhatsApp, phone or through our enquiry form." };
 
 export default function ContactPage() {
@@ -60,7 +59,7 @@ export default function ContactPage() {
 
         <div>
           <h2 className="font-serif text-3xl mb-7">Send Us a <span className="gold-gradient">Message.</span></h2>
-          <ContactForm />
+          <ContactForm whatsapp={contact.whatsapp} />
         </div>
       </div>
 

@@ -7,7 +7,6 @@ import { NewsletterForm } from "@/components/newsletter-form";
 import { LoadingScreen } from "@/components/loading-screen";
 import { getSettings, listCategories, listProducts, listTestimonials } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   const settings = getSettings();
@@ -131,7 +130,7 @@ export default function HomePage() {
           <Icon name="crown" size={34} className="mx-auto text-[#d4af37]" />
           <h2 className="section-title mt-5">Join the OREZY <span className="gold-gradient">Circle.</span></h2>
           <p className="section-sub mx-auto mt-4">Be first to discover new collections, private offers and styling notes. No noise, only elegance.</p>
-          <div className="flex justify-center mt-7"><NewsletterForm /></div>
+          <div className="flex justify-center mt-7"><NewsletterForm whatsapp={settings.contact.whatsapp} /></div>
         </div>
       </section>
     </>

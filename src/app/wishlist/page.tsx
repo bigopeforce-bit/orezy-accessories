@@ -1,7 +1,6 @@
 import { WishlistGrid } from "@/components/wishlist-grid";
 import { listProducts } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
 export const metadata = { title: "Wishlist", description: "Your saved OREZY ACCESSORIES pieces." };
 
 export default function WishlistPage() {

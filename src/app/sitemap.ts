@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+
+export const dynamic = "force-static";
 import { listCategories, listProducts } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.SITE_URL || "https://orezyaccessories.com";
+  const base = "https://bigopeforce-bit.github.io/orezy-accessories";
   const now = new Date();
   const staticRoutes = ["", "/shop", "/about", "/contact", "/cart", "/checkout", "/wishlist", "/order/track", "/policies/privacy", "/policies/terms", "/policies/returns", "/policies/delivery"];
   return [

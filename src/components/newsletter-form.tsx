@@ -2,30 +2,21 @@
 
 import { useState } from "react";
 import { Icon } from "./icons";
+import { waLink } from "@/lib/utils";
 
-export function NewsletterForm() {
+export function NewsletterForm({ whatsapp }: { whatsapp: string }) {
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [done, setDone] = useState(false);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    setState("loading");
-    try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      if (!res.ok) throw new Error();
-      setState("done");
-      setEmail("");
-    } catch {
-      setState("error");
-    }
+    window.open(waLink(whatsapp, `Hello OREZY, please add ${email} to the OREZY Circle.`), "_blank", "noopener,noreferrer");
+    setDone(true);
+    setEmail("");
   }
 
-  if (state === "done") {
-    return <p className="flex items-center gap-2 text-sm text-[#e7cd86]"><Icon name="check" size={18} /> You&apos;re on the list. Welcome to OREZY.</p>;
+  if (done) {
+    return <p className="flex items-center gap-2 text-sm text-[#e7cd86]"><Icon name="check" size={18} /> Your request is ready in WhatsApp — press send to join the circle.</p>;
   }
 
   return (
@@ -38,10 +29,7 @@ export function NewsletterForm() {
         placeholder="Your email address"
         className="flex-1 bg-transparent border-b border-[rgba(212,175,55,.4)] py-3 text-sm outline-none focus:border-[#d4af37] placeholder:text-[#6f6a62]"
       />
-      <button className="gold-button small" disabled={state === "loading"}>
-        {state === "loading" ? "Joining…" : "Subscribe"} <Icon name="arrow" size={14} />
-      </button>
-      {state === "error" && <span className="text-xs text-red-400 col-span-full">Something went wrong. Please try again.</span>}
+      <button className="gold-button small">Subscribe <Icon name="arrow" size={14} /></button>
     </form>
   );
 }

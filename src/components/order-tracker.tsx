@@ -3,34 +3,32 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "./icons";
-import { money, formatDate } from "@/lib/utils";
+import { money, formatDate, waLink } from "@/lib/utils";
+import { getLocalOrder } from "@/lib/local-orders";
 import type { Order } from "@/lib/types";
 
-export function OrderTracker() {
+export function OrderTracker({ whatsapp }: { whatsapp?: string }) {
   const [code, setCode] = useState("");
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  async function track(e: React.FormEvent) {
+  function track(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true); setError(""); setOrder(null);
-    try {
-      const res = await fetch(`/api/orders?code=${encodeURIComponent(code.trim())}`);
-      if (!res.ok) { setError("No order found with that reference. Please check and try again."); return; }
-      setOrder((await res.json()) as Order);
-    } catch {
-      setError("Couldn't look up that order right now. Please try again.");
-    } finally {
-      setLoading(false);
+    setError("");
+    setOrder(null);
+    const found = getLocalOrder(code);
+    if (!found) {
+      setError("No order with that reference was found in this browser. If you ordered on another device, message us on WhatsApp with your reference.");
+      return;
     }
+    setOrder(found);
   }
 
   return (
     <>
       <form onSubmit={track} className="flex flex-col sm:flex-row gap-3 max-w-xl">
         <input required value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. ORE-XXXXXX-XXXX" className="flex-1 bg-transparent border-b border-[rgba(212,175,55,.4)] py-3 text-sm outline-none focus:border-[#d4af37] placeholder:text-[#6f6a62]" />
-        <button className="gold-button small" disabled={loading}>{loading ? "Checking…" : "Track Order"} <Icon name="arrow" size={14} /></button>
+        <button className="gold-button small">Track Order <Icon name="arrow" size={14} /></button>
       </form>
       {error && <p className="text-sm text-red-400 mt-5">{error}</p>}
       {order && (
@@ -51,7 +49,10 @@ export function OrderTracker() {
           </div>
           <div className="hairline my-5" />
           <div className="flex justify-between font-semibold"><span>Subtotal</span><span className="text-[#f1dfae]">{money(order.subtotal)}</span></div>
-          <Link href={`/order/${order.code}`} className="outline-button small block mt-6">View full order →</Link>
+          <div className="flex flex-col sm:flex-row gap-3 mt-6">
+            <Link href={`/order?code=${order.code}`} className="outline-button small">View full order →</Link>
+            {whatsapp && <a href={waLink(whatsapp, `Hello OREZY, I'd like an update on order ${order.code}.`)} target="_blank" rel="noreferrer" className="outline-button small"><Icon name="whatsapp" size={14} /> Ask about this order</a>}
+          </div>
         </div>
       )}
     </>

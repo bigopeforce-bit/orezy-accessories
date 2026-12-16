@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Icon } from "./icons";
 import { useStore } from "./store-provider";
 import { money, waLink } from "@/lib/utils";
+import { saveLocalOrder } from "@/lib/local-orders";
 
 export function CheckoutForm({ whatsapp, hours }: { whatsapp: string; hours: string }) {
   const { cart, subtotal, clearCart } = useStore();
@@ -24,29 +25,28 @@ export function CheckoutForm({ whatsapp, hours }: { whatsapp: string; hours: str
     if (!cart.length) { setError("Your bag is empty."); return; }
     setBusy(true);
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customer_name: name,
-          customer_email: email,
-          customer_phone: phone,
-          items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, color: l.color, size: l.size, image: l.image })),
-          subtotal,
-          delivery_preference: preference,
-          address,
-          instructions,
-        }),
+      const code = "ORE-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      saveLocalOrder({
+        id: Date.now(),
+        code,
+        customer_name: name,
+        customer_email: email,
+        customer_phone: phone,
+        items: cart.map((l) => ({ productId: l.productId, name: l.name, price: l.price, quantity: l.quantity, color: l.color, size: l.size, image: l.image })),
+        subtotal,
+        delivery_preference: preference,
+        address,
+        instructions,
+        status: "pending",
+        created_at: new Date().toISOString(),
       });
-      if (!res.ok) throw new Error("Could not record your order");
-      const data = (await res.json()) as { code: string };
 
       const lines = cart.map((l, i) =>
         `${i + 1}. ${l.name}${l.color || l.size ? ` (${[l.color, l.size].filter(Boolean).join(" • ")})` : ""}\n   Qty: ${l.quantity} × ${money(l.price)} = ${money(l.price * l.quantity)}`
       ).join("\n");
       const message = [
         "*OREZY ACCESSORIES — NEW ORDER*",
-        `Order reference: ${data.code}`,
+        `Order reference: ${code}`,
         "",
         `*Customer*`,
         `Name: ${name}`,
@@ -66,7 +66,7 @@ export function CheckoutForm({ whatsapp, hours }: { whatsapp: string; hours: str
 
       const url = waLink(whatsapp, message);
       window.open(url, "_blank", "noopener,noreferrer");
-      setPlaced({ code: data.code, url });
+      setPlaced({ code, url });
     } catch {
       setError("We couldn't complete that step. Please try again.");
     } finally {
@@ -85,7 +85,7 @@ export function CheckoutForm({ whatsapp, hours }: { whatsapp: string; hours: str
           <a href={placed.url} target="_blank" rel="noreferrer" className="gold-button"><Icon name="whatsapp" size={16} /> Reopen WhatsApp</a>
           <button onClick={clearCart} className="outline-button"><Icon name="check" size={16} /> Message sent — clear my bag</button>
         </div>
-        <Link href={`/order/${placed.code}`} className="block mt-6 text-xs text-[#9a9387] hover:text-[#d4af37]">Track this order →</Link>
+        <Link href={`/order?code=${placed.code}`} className="block mt-6 text-xs text-[#9a9387] hover:text-[#d4af37]">View this order →</Link>
       </div>
     );
   }

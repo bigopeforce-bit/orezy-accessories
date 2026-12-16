@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "./icons";
 import { useStore } from "./store-provider";
 import type { SiteSettings } from "@/lib/types";
+import { asset } from "@/lib/paths";
 
 const nav = [
   { href: "/", label: "Home" },
@@ -35,7 +36,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
       <div className="announcement">Complimentary elegance in every order &nbsp;•&nbsp; {settings.brand.slogan}</div>
       <div className="container-max flex items-center justify-between gap-4 py-3">
         <Link href="/" aria-label={settings.brand.name} className="flex items-center gap-3 shrink-0">
-          <img src="/brand/orezy-logo.svg" alt="OREZY Accessories" className="h-11 w-auto sm:h-12" />
+          <img src={asset("/brand/orezy-logo.svg")} alt="OREZY Accessories" className="h-11 w-auto sm:h-12" />
         </Link>
 
         <nav className="hidden xl:flex items-center gap-7">
@@ -74,7 +75,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (query.trim()) {
-              window.location.href = `/shop?q=${encodeURIComponent(query.trim())}`;
+              window.location.href = `${asset("/shop")}?q=${encodeURIComponent(query.trim())}`;
             }
           }}
         >

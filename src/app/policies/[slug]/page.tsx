@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSettings } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -51,6 +50,10 @@ const pages: Record<string, { title: string; intro: string; sections: { h: strin
     ],
   },
 };
+
+export function generateStaticParams() {
+  return Object.keys(pages).map((slug) => ({ slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

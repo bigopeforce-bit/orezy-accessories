@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { asset } from "@/lib/paths";
 
 export function LoadingScreen() {
   const [hide, setHide] = useState(false);
@@ -12,7 +13,7 @@ export function LoadingScreen() {
   return (
     <div className="fixed inset-0 z-[300] grid place-items-center bg-[#08080a] transition-opacity duration-500">
       <div className="text-center">
-        <img src="/brand/orezy-logo.svg" alt="OREZY Accessories" className="w-56 mx-auto shimmer" />
+        <img src={asset("/brand/orezy-logo.svg")} alt="OREZY Accessories" className="w-56 mx-auto shimmer" />
         <div className="mx-auto mt-7 h-px w-40 overflow-hidden bg-white/10">
           <div className="h-full w-1/2 animate-[shimmer_1.2s_infinite] bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
         </div>

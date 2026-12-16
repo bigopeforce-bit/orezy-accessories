@@ -5,10 +5,14 @@ import { Icon } from "@/components/icons";
 import { PurchasePanel } from "@/components/purchase-panel";
 import { ProductGrid } from "@/components/product-grid";
 import { getProductBySlug, getSettings, listProducts } from "@/lib/db";
+import { asset } from "@/lib/paths";
 
-export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return listProducts().map((product) => ({ slug: product.slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -40,7 +44,7 @@ export default async function ProductPage({ params }: Props) {
       <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
         <div>
           <div className="border border-[rgba(212,175,55,.2)] bg-[#101013] aspect-[4/5] overflow-hidden">
-            <img src={product.images[0] || "/brand/orezy-logo.svg"} alt={product.name} className="h-full w-full object-cover" />
+            <img src={product.images[0] || asset("/brand/orezy-logo.svg")} alt={product.name} className="h-full w-full object-cover" />
           </div>
           {product.images.length > 1 && (
             <div className="grid grid-cols-4 gap-2 mt-2">
