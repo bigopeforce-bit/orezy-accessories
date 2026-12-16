@@ -20,7 +20,7 @@
   <script>
     var file = 'https://raw.githubusercontent.com/bigopeforce-bit/orezy-accessories/main/LIVE_URL.txt?t=' +
       Date.now() + '-' + Math.random().toString(36).slice(2);
-    fetch(file, { cache: 'reload', headers: { 'Cache-Control': 'no-cache' } })
+    fetch(file, { cache: 'reload' })
       .then(function (r) { return r.text(); })
       .then(function (t) {
         var url = t.trim();
